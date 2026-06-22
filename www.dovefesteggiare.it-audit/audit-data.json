@@ -1,0 +1,170 @@
+{
+  "summary": {
+    "health_score": 15,
+    "business_type": "Local-service event-venue directory (Rome, Italy) on Microsoft-IIS/ASP.NET",
+    "audit_constraint": "Site is fully down: 47/47 sitemap URLs + homepage return HTTP 500 (unhandled NullReferenceException) to browsers and Googlebot. Only static sitemap.xml responds. On-page/schema/CWV/images not measurable.",
+    "top_findings": [
+      "Total outage: unhandled ASP.NET NullReferenceException (HTTP 500) on every dynamic page, including for Googlebot",
+      "Active ranking loss + bad UX: pages that rank for money queries serve an error to users and search engines (deindexing risk)",
+      "ASP.NET exception exposed publicly (customErrors=Off) — information disclosure, no friendly 500 page",
+      "robots.txt missing (404)",
+      "Sitemap stale (lastmod 2025-10-22) and dirty: test/junk URLs, duplicates, malformed paths"
+    ],
+    "quick_wins": [
+      "Publish a real robots.txt referencing the sitemap",
+      "Clean the sitemap (remove /news/TEST, /sv/_, duplicates; refresh lastmod)",
+      "Enable customErrors=RemoteOnly + custom 500 page",
+      "Normalize URL scheme (lowercase kebab-case, ASCII)",
+      "Decide domain consolidation with the dove-festeggiare.it cluster"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 8,
+      "what_works": ["sitemap.xml valid and reachable (HTTP 200)", "HTTPS/HTTP-2 enabled"],
+      "findings": [
+        {
+          "title": "Site-wide unhandled exception (HTTP 500)",
+          "severity": "Critical",
+          "description": "Every dynamic page returns 'Server Error in / Application. Object reference not set to an instance of an object.' (NullReferenceException). Confirmed on homepage + all 47 sitemap URLs, with browser and Googlebot user-agents, 3 retries. Uniform failure suggests an app-startup/shared-component null dependency (DB/config/Global.asax/master page).",
+          "recommendation": "Emergency restore: read full stack via Windows Event Log + app logs (customErrors=Off in staging only), check DB connection string, web.config, missing files, App Pool perms; roll back to last working deploy if needed. Done when homepage + sample /sv/ and /locali/ URLs return HTTP 200 with real content."
+        },
+        {
+          "title": "customErrors disabled in production",
+          "severity": "High",
+          "description": ".NET exception message served publicly (information disclosure, no SEO-friendly error page).",
+          "recommendation": "Set customErrors=RemoteOnly with a custom 500.aspx returning real 500 status."
+        },
+        {
+          "title": "robots.txt missing (404)",
+          "severity": "High",
+          "description": "/robots.txt returns the IIS 404 page; no crawl directives or sitemap pointer.",
+          "recommendation": "Publish robots.txt with Sitemap: https://www.dovefesteggiare.it/sitemap.xml."
+        },
+        {
+          "title": "www vs non-www not consolidated",
+          "severity": "Medium",
+          "description": "Both www and bare host respond directly (both 500); no canonical-host 301 observable.",
+          "recommendation": "Pick one host (recommend www) and 301 the other."
+        }
+      ]
+    },
+    {
+      "name": "URL Architecture & On-Page",
+      "score": 25,
+      "what_works": ["Broad topical coverage (birthdays by age, ceremonies, pool parties, corporate, news, per-venue pages)"],
+      "findings": [
+        {
+          "title": "Inconsistent, noisy URL scheme",
+          "severity": "Medium",
+          "description": "Mixed-case paths (/sv/Compleanni/, /sv/Cerimonie/), underscore/hyphen mix (festa_18-anni), trailing underscores (/locali/oasi-eventi_, /sv/_), '+' for spaces (location+con+piscina), apostrophe in URL (all'aperto).",
+          "recommendation": "Normalize to lowercase ASCII kebab-case with 301s from old URLs."
+        },
+        {
+          "title": "Junk/test URLs in index and sitemap",
+          "severity": "Medium",
+          "description": "/news/TEST, /sv/_, /sv/Festa+in+piscina/_, /sv/Feste+in+piscina/_, duplicate spazioviola_eventi.",
+          "recommendation": "Remove from sitemap and site; 410/redirect as appropriate."
+        },
+        {
+          "title": "On-page content unverifiable",
+          "severity": "Info",
+          "description": "All pages 500; titles/meta/headings/E-E-A-T not measurable.",
+          "recommendation": "Re-run /seo content and /seo page after restore."
+        }
+      ]
+    },
+    {
+      "name": "Sitemap",
+      "score": 40,
+      "what_works": ["Reachable and valid XML"],
+      "findings": [
+        {
+          "title": "Stale and dirty sitemap",
+          "severity": "Medium",
+          "description": "47 URLs, lastmod fixed at 2025-10-22 (~8 months old), changefreq weekly untrue (site down), includes test/junk/duplicate/malformed URLs.",
+          "recommendation": "Regenerate clean after restore; refresh lastmod; resubmit in GSC."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Performance / Images",
+      "score": 0,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "Not measurable (site down + no Google API creds)",
+          "severity": "Info",
+          "description": "No page renders and no Google credentials configured.",
+          "recommendation": "Re-run /seo schema, /seo google, /seo images after the app is restored."
+        }
+      ]
+    },
+    {
+      "name": "Domain Strategy",
+      "score": 20,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "Twin domain cannibalization with dove-festeggiare.it",
+          "severity": "High",
+          "description": "This IIS site (down) runs in parallel with the online SiteGround cluster dove-festeggiare.it on the same brand/market. This domain historically ranks for core money queries but currently errors.",
+          "recommendation": "Recommended: restore this site, then 301 all its URLs to the hyphenated cluster equivalents (e.g. /sv/Compleanni/festa_40-anni -> /compleanni/festa-40-anni-a-roma) to recapture equity and end cannibalization."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 0: Emergency",
+        "timeframe": "Today",
+        "items": [
+          "Restore the ASP.NET app (diagnose NullReferenceException via Event Log/app logs; check DB conn string, web.config, missing files; roll back if needed)",
+          "Verify indexation/server-error spike in Google Search Console"
+        ]
+      },
+      {
+        "name": "Phase 1: Stabilization",
+        "timeframe": "Week 1",
+        "items": [
+          "customErrors=RemoteOnly + custom 500 and 404 pages",
+          "Publish robots.txt referencing the sitemap",
+          "301 www<->non-www to one canonical host",
+          "Clean the sitemap (remove test/junk/duplicates; refresh lastmod; resubmit)"
+        ]
+      },
+      {
+        "name": "Phase 2: Domain decision",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "Recommended: 301 every URL to the dove-festeggiare.it cluster equivalents",
+          "Otherwise: normalize URL scheme (lowercase kebab-case ASCII) with 301s"
+        ]
+      },
+      {
+        "name": "Phase 3: SEO recovery",
+        "timeframe": "Month 2 (post-restore)",
+        "items": [
+          "Re-run /seo page, /seo content, /seo schema, /seo images, /seo google",
+          "Add Organization/Place/ItemList/BreadcrumbList schema + social sameAs",
+          "Request reindexing of key pages in GSC"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring",
+        "timeframe": "Ongoing",
+        "items": [
+          "Uptime/health-check with alerting on / and a /locali/ URL",
+          "Capture /seo drift baseline once stable",
+          "Monitor GSC server errors and recovering impressions/clicks"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}
