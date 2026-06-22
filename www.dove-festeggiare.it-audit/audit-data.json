@@ -1,0 +1,189 @@
+{
+  "summary": {
+    "health_score": 48,
+    "business_type": "Local-service event-venue directory / publisher hybrid (Rome, Italy)",
+    "audit_constraint": "Live crawl blocked by SiteGround anti-bot WAF; audit built from HTTP header forensics, Google index/SERP analysis, and reachable sibling domain.",
+    "top_findings": [
+      "Anti-bot WAF (HTTP 202, sg-captcha challenge, x-robots-tag: noindex) blocks all non-verified bots including AI crawlers",
+      "Legacy sibling dovefesteggiare.it (Microsoft-IIS/ASP.NET) returns HTTP 500 yet still indexed and outranks the main site for core queries",
+      "Five hostnames serve one docroot with no visible 301 consolidation (dove-festeggiare.it/.com, www, dovefesteggiare.com)",
+      "robots.txt and sitemap.xml are unreachable behind the WAF",
+      "AI/LLM citation readiness effectively zero (crawlers blocked, no verifiable llms.txt)"
+    ],
+    "quick_wins": [
+      "Fix the HTTP 500 on the currently-ranking legacy domain",
+      "301 all alias hostnames to a single canonical (www.dove-festeggiare.it)",
+      "Whitelist Googlebot/Bingbot/GPTBot/ClaudeBot/PerplexityBot + robots.txt/sitemap.xml/llms.txt in the WAF",
+      "Fix scraped junk text ('stareventi.com +8') leaking into the /contatti title tag",
+      "Publish and expose robots.txt, XML sitemap, and llms.txt outside the challenge"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 32,
+      "what_works": [
+        "nginx + edge caching (x-proxy-cache-info present)",
+        "HTTPS / HTTP-2 across all hosts",
+        "Demonstrably crawlable by verified Googlebot (healthy index footprint)"
+      ],
+      "findings": [
+        {
+          "title": "Anti-bot WAF challenges every non-verified client",
+          "severity": "Critical",
+          "description": "SiteGround proof-of-work captcha returns HTTP 202 with sg-captcha: challenge and x-robots-tag: noindex on /, /robots.txt, /sitemap.xml and deep pages. Googlebot whitelisted (site indexed) but AI crawlers and all third-party tools are blocked; indexing is fragile if verification lapses.",
+          "recommendation": "In SiteGround Security, reduce Anti-Bot to 'verified bots pass' and explicitly allow GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, PerplexityBot, Bingbot, Applebot, plus /robots.txt, /sitemap.xml, /llms.txt. Confirm via GSC URL Inspection live test."
+        },
+        {
+          "title": "Fragmented domain cluster, no visible canonical consolidation",
+          "severity": "Critical",
+          "description": "Five hostnames return the identical origin (host-header fingerprint 8441280b0c35cbc1147f8ba998a563a7): dove-festeggiare.it, www.dove-festeggiare.it, dove-festeggiare.com, www.dove-festeggiare.com, dovefesteggiare.com. Each answers the WAF challenge directly with no 301 seen.",
+          "recommendation": "Pick one canonical host, 301 all others to it, set self-referencing rel=canonical, register/verify all in Google Search Console."
+        },
+        {
+          "title": "Legacy duplicate site on different stack, currently returning HTTP 500",
+          "severity": "Critical",
+          "description": "dovefesteggiare.it (no hyphen) is a separate Microsoft-IIS/10.0 ASP.NET site returning HTTP 500, yet still indexed under an underscore URL scheme and ranking ahead of the main site for core queries.",
+          "recommendation": "Confirm ownership, fix the 500 immediately, then 301 the entire legacy host to the canonical .it mapping underscore URLs to hyphenated equivalents."
+        },
+        {
+          "title": "robots.txt and sitemap.xml inaccessible",
+          "severity": "High",
+          "description": "Both return the WAF challenge instead of real content; non-whitelisted crawlers/validators cannot read crawl directives or discover URLs.",
+          "recommendation": "Allow these paths unconditionally through the WAF; reference sitemap from robots.txt and submit in GSC."
+        },
+        {
+          "title": "x-robots-tag: noindex emitted on challenge responses",
+          "severity": "Medium",
+          "description": "A live noindex header sits in front of the whole site on every challenge response, a standing indexing risk.",
+          "recommendation": "Ensure real content responses never carry noindex; remove the header from non-challenge paths."
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO & Content",
+      "score": 64,
+      "what_works": [
+        "Clean semantic URL architecture (/compleanni/festa-40-anni-a-roma, /cerimonie/prima-comunione-a-roma, /locali/j-t-cafe-eventi)",
+        "Strong topical coverage of the Rome event niche (birthdays by age, ceremonies, corporate, pool venues, per-venue pages)",
+        "Descriptive, intent-matched, brand-suffixed titles"
+      ],
+      "findings": [
+        {
+          "title": "Core money keyword owned by the broken legacy domain, not the main site",
+          "severity": "High",
+          "description": "For 'festeggiare 40 anni a Roma location esclusiva', the brand result that surfaces is the 500-erroring dovefesteggiare.it, not the well-structured www.dove-festeggiare.it/compleanni/festa-40-anni-a-roma. The site is out-competed by its own broken sibling.",
+          "recommendation": "Consolidate domains (Phase 1-2) so the canonical page captures the ranking."
+        },
+        {
+          "title": "Scraped junk text leaking into /contatti title tag",
+          "severity": "Medium",
+          "description": "Indexed title reads '...Eleganza e Esclusivita stareventi.com +8 | Dove Festeggiare' — aggregator residue in the <title>.",
+          "recommendation": "Replace with a deliberate human-written title; sweep all titles for similar leakage and overlength."
+        },
+        {
+          "title": "Body content depth unverified",
+          "severity": "Info",
+          "description": "E-E-A-T signals, word count, thin-content and duplicate-body checks across venue pages, and internal linking could not be measured (WAF).",
+          "recommendation": "Re-run /seo content and /seo page after the WAF exemption."
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness (GEO)",
+      "score": 18,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "Brand effectively invisible to AI answer engines",
+          "severity": "Critical",
+          "description": "'Dove festeggiare a Roma' is a prototypical AI-recommendation query, but the WAF proof-of-work blocks GPTBot/OAI-SearchBot/ClaudeBot/PerplexityBot, which do not solve JS captchas. No llms.txt verifiable.",
+          "recommendation": "Whitelist AI crawlers, publish llms.txt summarising the venue catalogue + contact, structure venue facts as extractable lists/tables."
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 30,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "Structured data could not be inspected",
+          "severity": "Info",
+          "description": "WAF blocked fetch. High-leverage types for this business: Organization/LocalBusiness (+sameAs to Instagram/TikTok/Facebook), ItemList on category pages, Place/EventVenue (+address/geo/aggregateRating) per venue, BreadcrumbList, WebSite+SearchAction.",
+          "recommendation": "Run /seo schema after WAF exemption; validate in Rich Results Test."
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 0,
+      "what_works": ["Edge caching present"],
+      "findings": [
+        {
+          "title": "Core Web Vitals not measurable",
+          "severity": "Info",
+          "description": "No Google API credentials configured and lab tools blocked by WAF.",
+          "recommendation": "Configure CrUX/PSI API key (scripts/google_auth.py) and run /seo google for field data once fetchable."
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 0,
+      "what_works": [],
+      "findings": [
+        {
+          "title": "Image SEO not auditable",
+          "severity": "Info",
+          "description": "WAF blocked fetch. Venue directories are image-heavy.",
+          "recommendation": "After WAF exemption, check Italian descriptive+geo alt text, WebP/AVIF, lazy-loading, explicit dimensions via /seo images."
+        }
+      ]
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Phase 1: Critical Fixes",
+        "timeframe": "Week 1",
+        "items": [
+          "Fix the legacy dovefesteggiare.it HTTP 500 (it currently ranks and errors)",
+          "Whitelist verified search + AI bots and robots.txt/sitemap.xml/llms.txt in the WAF",
+          "Choose one canonical host and 301 all aliases to it (recommend www.dove-festeggiare.it)"
+        ]
+      },
+      {
+        "name": "Phase 2: High-Impact Consolidation",
+        "timeframe": "Weeks 2-3",
+        "items": [
+          "301-migrate legacy dovefesteggiare.it into the canonical site, mapping underscore URLs to hyphen equivalents",
+          "Self-referencing rel=canonical + one clean XML sitemap referenced from robots.txt and submitted in GSC",
+          "Clean the /contatti title and sweep all titles for leakage/overlength"
+        ]
+      },
+      {
+        "name": "Phase 3: Content & Authority",
+        "timeframe": "Month 2",
+        "items": [
+          "Re-run /seo page, /seo content, /seo schema, /seo images, /seo google now that the site is fetchable",
+          "Publish llms.txt and structure venue pages as extractable lists/tables",
+          "Wire social sameAs into Organization schema; claim a Google Business Profile for the portal brand"
+        ]
+      },
+      {
+        "name": "Phase 4: Monitoring & Iteration",
+        "timeframe": "Ongoing",
+        "items": [
+          "Monitor GSC crawl-stats (no 202/noindex spikes) and consolidated impressions/clicks",
+          "Capture a drift baseline once the WAF exemption is live",
+          "Track AI visibility for 'dove festeggiare a Roma' in ChatGPT/Perplexity"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "findings_dir": "findings/",
+    "screenshots_dir": "screenshots/"
+  }
+}
